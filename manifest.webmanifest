@@ -1,0 +1,15 @@
+{
+  "name": "ALIBI — Logic Mystery",
+  "short_name": "ALIBI",
+  "description": "Read simple clues, use the logic grids, and find the killer. A new case every day.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#141418",
+  "theme_color": "#141418",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}
