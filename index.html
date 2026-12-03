@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#141418">
-  <meta name="description" content="ALIBI: quick picture-clue mysteries. Fill the grid, catch the culprit. Three new cases every day.">
+  <meta name="description" content="ALIBI: read simple clues, use the logic grids, and find the killer.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="ALIBI">
-  <title>ALIBI — quick mysteries (beta)</title>
+  <title>ALIBI — daily deduction (beta)</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -20,158 +20,262 @@
   <main class="app">
 
     <!-- HOME -->
-    <section id="home" class="screen" aria-label="Home">
+    <section id="home" class="screen" aria-label="Cases">
       <header class="masthead">
-        <div class="brand">
-          <p class="eyebrow">BETA</p>
+        <div>
+          <p class="eyebrow">BETA · DAILY DEDUCTION</p>
           <h1>ALIBI</h1>
+          <p class="tagline">Everyone tells a story. One person is lying.</p>
         </div>
-        <button id="rankChip" class="rank-chip" type="button" aria-label="Rank and unlocks">
-          <span id="rankIcon" class="rank-icon">🎓</span>
-          <span class="rank-text"><strong id="rankName">Trainee</strong><span id="rankXp" class="muted">0 XP</span></span>
-          <span class="xp-track" aria-hidden="true"><span id="xpFill" class="xp-fill"></span></span>
-        </button>
+        <div class="masthead-actions">
+          <button id="helpButton" class="primary-button" type="button">How to play</button>
+          <button id="unlockButton" class="ghost-button" type="button" aria-pressed="false">Unlock all (demo)</button>
+          <button id="resetButton" class="ghost-button" type="button">Reset</button>
+        </div>
       </header>
 
-      <section class="daily-card" aria-label="Today's cases">
-        <div class="daily-head">
-          <div>
-            <p class="eyebrow">TODAY · <span id="dailyDate"></span></p>
-            <h2>Three cases a day</h2>
-          </div>
-          <div class="streak" aria-live="polite"><span class="flame" aria-hidden="true">🔥</span><strong id="streakValue">0</strong><span>day streak</span></div>
-        </div>
-        <div id="dailySlots" class="slots"></div>
-        <p id="dailyHint" class="muted small"></p>
-        <button id="dailyPlay" class="primary-button big" type="button">Play today's case</button>
-      </section>
-
-      <section class="career-card" aria-label="Career">
+      <article class="daily">
         <div>
-          <p class="eyebrow">CAREER · ENDLESS</p>
-          <h2>Level <span id="careerLevel">1</span> <span id="careerTier" class="tier">Easy</span></h2>
-          <p id="careerNext" class="muted small"></p>
-          <div id="careerDots" class="dots" aria-hidden="true"></div>
+          <p class="eyebrow">TODAY'S CASE · <span id="dailyDate"></span></p>
+          <h2 id="dailyTitle">Daily case</h2>
+          <p id="dailyMeta" class="muted">A new case every day. Same case for everyone.</p>
         </div>
-        <div class="career-side">
-          <label class="pack-pick">City <select id="packSelect" aria-label="City pack"></select></label>
-          <button id="careerPlay" class="primary-button" type="button">Play level</button>
+        <div class="daily-side">
+          <div class="streak"><strong id="streakValue">0</strong><span>day streak</span></div>
+          <button id="dailyButton" class="primary-button" type="button">Open case</button>
         </div>
-      </section>
+      </article>
 
-      <div class="home-actions">
-        <button id="unlocksButton" class="ghost-button" type="button">🎁 Unlocks</button>
-        <button id="helpButton" class="ghost-button" type="button">? How to play</button>
-        <button id="themeButton" class="ghost-button" type="button">🎨 Theme</button>
-        <button id="demoButton" class="ghost-button small-btn" type="button" aria-pressed="false">Demo: unlock all</button>
-        <button id="resetButton" class="ghost-button small-btn" type="button">Reset</button>
+      <div class="chapter-head">
+        <div>
+          <p class="eyebrow">CHAPTER 1</p>
+          <h2>The Sethi Cases</h2>
+        </div>
+        <p class="muted">Eight cases. Each one teaches a new way to think.</p>
       </div>
-      <p class="stats muted small"><span id="solvedCount">0</span> cases solved · best streak <span id="bestStreak">0</span></p>
+      <div id="caseList" class="case-list"></div>
+
+      <p class="stats muted"><span id="solvedCount">0</span> solved · best time <span id="bestTime">—</span></p>
     </section>
 
     <!-- CASE -->
     <section id="caseScreen" class="screen" aria-label="Case" hidden>
       <div class="topbar">
-        <button id="backButton" class="ghost-button" type="button" aria-label="Back">←</button>
-        <div class="case-id"><span id="caseLabel" class="eyebrow">LEVEL 1</span><strong id="caseTitle">Mumbai Flat</strong></div>
-        <div class="topbar-right"><span id="timer" class="timer">00:00</span><button id="caseHelpButton" class="ghost-button" type="button" aria-label="How to play">?</button></div>
-      </div>
-
-      <p id="crimeLine" class="crime-line"><span aria-hidden="true">🚨</span> <span id="crimeText"></span> <strong id="crimeQuestion"></strong></p>
-      <div id="newBanner" class="new-banner" hidden><span class="new-tag">NEW</span><div><strong id="newTitle"></strong><p id="newText"></p></div></div>
-
-      <div class="board" id="board">
-        <div id="legend" class="legend" aria-label="People"></div>
-        <div id="grids" class="grids"></div>
-        <div class="board-tools">
-          <label class="toggle"><input id="autoElim" type="checkbox" checked> Auto ✗</label>
-          <button id="hintButton" class="ghost-button small-btn" type="button">💡 Hint</button>
-          <button id="checkButton" class="ghost-button small-btn" type="button">Check</button>
+        <button id="backButton" class="ghost-button" type="button">← Cases</button>
+        <div class="case-id"><span id="caseLabel" class="eyebrow">CASE 1</span><strong id="caseTitle">Opening Night</strong></div>
+        <div class="topbar-right">
+          <div class="timer" id="timer" aria-label="Time">00:00</div>
+          <button id="caseHelpButton" class="ghost-button" type="button" aria-label="How to play">? Help</button>
         </div>
-        <p id="feedback" class="feedback" aria-live="polite"></p>
       </div>
 
-      <section class="clues-block">
-        <div class="block-head"><h3>Clues</h3><span class="muted small">Tap a clue to light up its row and column.</span></div>
-        <div id="statements" class="clues"></div>
+      <nav class="jump" aria-label="Jump to a section">
+        <button type="button" data-jump="#peopleBlock">People</button>
+        <button type="button" data-jump="#cluesBlock">Clues</button>
+        <button type="button" data-jump="#notebookBlock">Notebook</button>
+        <button type="button" data-jump="#answerBlock">Answer</button>
+      </nav>
+
+      <article class="brief">
+        <p class="eyebrow" id="briefPlace">SETHI ART GALLERY, MUMBAI</p>
+        <p id="briefText" class="brief-text"></p>
+        <p id="briefVictim" class="muted"></p>
+        <div id="newBanner" class="new-banner" hidden>
+          <span class="new-tag">NEW</span>
+          <div><strong id="newTitle"></strong><p id="newText"></p></div>
+        </div>
+      </article>
+
+      <section class="quick-rules" aria-label="How to play">
+        <strong>How to solve:</strong>
+        <span>1. Read one clue.</span>
+        <span>2. Mark ✗ for “not possible” and ✓ for “sure”.</span>
+        <span>3. Choose the killer, weapon and room.</span>
+        <button id="quickHelpButton" class="link-button" type="button">Read the full guide</button>
+      </section>
+
+      <section class="block" id="peopleBlock">
+        <h3>People</h3>
+        <div id="cast" class="cast"></div>
+      </section>
+
+      <section class="block two-col">
+        <div><h3>Possible weapons</h3><div id="weapons" class="chips"></div></div>
+        <div><h3>Rooms</h3><div id="rooms" class="chips"></div></div>
+      </section>
+
+      <section class="block" id="cluesBlock">
+        <div class="block-head"><h3>Clues</h3><p class="muted">After using a clue, tap its card to mark it as done.</p></div>
+        <div id="statements" class="clues statements"></div>
         <div id="clues" class="clues"></div>
       </section>
 
-      <div id="resultOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+      <section class="block" id="notebookBlock">
+        <div class="block-head">
+          <h3>Notebook</h3>
+          <label class="toggle"><input id="autoElim" type="checkbox" checked> Auto-mark other boxes ✗</label>
+        </div>
+        <div id="grids" class="grids"></div>
+      </section>
+
+      <section class="block accuse" id="answerBlock">
+        <h3>Final answer</h3>
+        <div class="accuse-row">
+          <select id="accSuspect" aria-label="Person"></select>
+          <span class="with">with</span>
+          <select id="accWeapon" aria-label="Weapon"></select>
+          <span class="with">in</span>
+          <select id="accRoom" aria-label="Room"></select>
+        </div>
+        <div class="accuse-actions">
+          <button id="accuseButton" class="primary-button" type="button">Check my answer</button>
+          <button id="hintButton" class="ghost-button" type="button">Show one correct ✓</button>
+        </div>
+        <p id="feedback" class="feedback" aria-live="polite"></p>
+      </section>
+
+      <div id="verdictOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="verdictTitle">
         <div class="card">
-          <div class="stamp" id="resultStamp">CASE CLOSED</div>
-          <h2 id="resultTitle">Solved</h2>
-          <p id="resultText" class="muted"></p>
-          <div class="result-stats">
-            <div><span class="eyebrow">TIME</span><strong id="resultTime">00:00</strong></div>
-            <div><span class="eyebrow">STARS</span><strong id="resultStars">★★★</strong></div>
-            <div><span class="eyebrow">XP</span><strong id="resultXp">+10</strong></div>
+          <div class="stamp" id="verdictStamp">CASE CLOSED</div>
+          <h2 id="verdictTitle">Case closed</h2>
+          <p id="verdictText" class="muted"></p>
+          <div class="verdict-stats">
+            <div><span class="eyebrow">TIME</span><strong id="verdictTime">00:00</strong></div>
+            <div><span class="eyebrow">HELP USED</span><strong id="verdictHints">0</strong></div>
+            <div><span class="eyebrow">STARS</span><strong id="verdictStars">★★★</strong></div>
           </div>
-          <div id="resultUnlocks" class="unlock-toasts"></div>
           <div class="card-buttons">
             <button id="nextButton" class="primary-button" type="button">Next case</button>
-            <button id="shareButton" class="ghost-button" type="button">Share</button>
-            <button id="homeButton" class="ghost-button" type="button">Home</button>
+            <button id="shareButton" class="ghost-button" type="button">Share result</button>
+            <button id="closeVerdict" class="ghost-button" type="button">Back to cases</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- UNLOCKS -->
-    <div id="unlocksOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="unlocksTitle">
-      <div class="card wide">
-        <div class="help-head"><div><p class="eyebrow">REWARDS</p><h2 id="unlocksTitle">Unlocks</h2></div><button id="unlocksClose" class="ghost-button" type="button" aria-label="Close">✕</button></div>
-        <p class="muted small">Play every day to unlock cities, themes and badges. Streak counts days when all three daily cases are solved.</p>
-        <div id="unlocksList" class="unlocks"></div>
-      </div>
-    </div>
-
-    <!-- THEMES -->
-    <div id="themeOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="themeTitle">
-      <div class="card">
-        <div class="help-head"><div><p class="eyebrow">NOTEBOOK</p><h2 id="themeTitle">Theme</h2></div><button id="themeClose" class="ghost-button" type="button" aria-label="Close">✕</button></div>
-        <div id="themeList" class="theme-list"></div>
-      </div>
-    </div>
-
     <!-- HOW TO PLAY -->
     <div id="helpOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-      <div class="card wide help-card">
-        <div class="help-head"><div><p class="eyebrow">GUIDE</p><h2 id="helpTitle">How to play</h2></div><button id="helpClose" class="ghost-button" type="button" aria-label="Close">✕</button></div>
+      <div class="card help-card">
+        <div class="help-head">
+          <div>
+            <p class="eyebrow">GUIDE</p>
+            <h2 id="helpTitle">How to play ALIBI</h2>
+          </div>
+          <button id="helpClose" class="ghost-button" type="button" aria-label="Close guide">✕ Close</button>
+        </div>
+
         <section class="help-section">
-          <h3>The idea</h3>
-          <p>Something went missing. Each person had <strong>one item</strong> (and later stood in <strong>one place</strong>). Use the clues to fill the grid. Whoever holds the missing item is the culprit.</p>
+          <h3>1. Your goal</h3>
+          <p>Someone was killed. Read the clues and find three things:</p>
+          <ol class="help-list">
+            <li><strong>Who</strong> is the killer?</li>
+            <li><strong>Which weapon</strong> was used?</li>
+            <li><strong>In which room</strong> did it happen?</li>
+          </ol>
         </section>
+
         <section class="help-section">
-          <h3>Reading a clue</h3>
+          <h3>2. The main rule</h3>
           <ul class="help-list">
-            <li><span class="demo-row"><span class="chip">👤 Priya</span><span class="op">→</span><span class="chip">📱 phone</span></span> Priya had the phone → tap that box twice for <span class="mark yes">✓</span>.</li>
-            <li><span class="demo-row"><span class="chip">👤 Rahul</span><span class="op bad">✗</span><span class="chip">📿 necklace</span></span> Rahul did not have it → tap once for <span class="mark x">✗</span>.</li>
-            <li><span class="demo-row"><span class="chip">📿 necklace</span><span class="op">→</span><span class="chip">👓</span></span> The person with the necklace wears glasses. Look under the names for 👓.</li>
-            <li><span class="demo-row"><span class="chip">🚨 📿</span><span class="op">📍</span><span class="chip">🍴 Kitchen</span></span> The necklace was taken in the Kitchen → the culprit stood there.</li>
-            <li><strong>ONE of these</strong> → exactly one of the two lines is true.</li>
-            <li><strong>💬 Statement</strong> → everyone's statement is true except the culprit's.</li>
+            <li>Each person had <strong>exactly one</strong> weapon and was in <strong>exactly one</strong> room.</li>
+            <li>Two people never had the same weapon, and were never in the same room.</li>
+            <li>The killer used <strong>their own weapon</strong> in <strong>their own room</strong>.</li>
+          </ul>
+          <p class="help-note">So when you know who the killer is, their weapon and room are the answer too.</p>
+        </section>
+
+        <section class="help-section">
+          <h3>3. What you see on the screen</h3>
+          <ul class="help-list">
+            <li><strong>People</strong> — name, job and traits such as <em>wears glasses</em> or <em>is tall</em>. Some clues use a trait instead of a name.</li>
+            <li><strong>Possible weapons</strong> and <strong>Rooms</strong> — each has traits too, such as <em>heavy</em>, <em>made of glass</em>, <em>upstairs</em>.</li>
+            <li><strong>Clues</strong> — the paper cards. Every clue is true (except in “Someone is lying” cases, see below). Tap a card after you use it to mark it done.</li>
+            <li><strong>Notebook</strong> — three grids where you record what you learn.</li>
+            <li><strong>Final answer</strong> — choose the person, weapon and room, then press <em>Check my answer</em>.</li>
           </ul>
         </section>
+
         <section class="help-section">
-          <h3>The grid</h3>
+          <h3>4. How to use the Notebook</h3>
           <ul class="help-list">
-            <li>Tap once <span class="mark x">✗</span> no · twice <span class="mark yes">✓</span> yes · three times to clear.</li>
-            <li><strong>Auto ✗</strong> fills the rest of a row and column when you place a ✓.</li>
-            <li>One empty box left in a row? It must be ✓.</li>
-            <li>The case closes by itself when the grid is complete and correct. Wrong? It shows the clue your grid breaks.</li>
+            <li>Tap a box <strong>once</strong> → <span class="mark x">✗</span> means <strong>not possible</strong>.</li>
+            <li>Tap <strong>twice</strong> → <span class="mark yes">✓</span> means <strong>sure</strong>.</li>
+            <li>Tap a <strong>third</strong> time → the box becomes empty again.</li>
+            <li><strong>Auto-mark other boxes ✗</strong>: when you put a ✓, the other boxes in the same row and column become ✗ by themselves. Each person has only one weapon and one room, so this is always safe.</li>
+            <li><strong>Last box rule</strong>: if a row has only one empty box left, that box must be ✓.</li>
+            <li><strong>The three grids must agree</strong>: if Arjun had the rope (People × Weapons), and the rope was in the Garage (Weapons × Rooms), then Arjun was in the Garage (People × Rooms).</li>
           </ul>
         </section>
+
         <section class="help-section">
-          <h3>Every day</h3>
+          <h3>5. Types of clues</h3>
           <ul class="help-list">
-            <li>Three cases a day: Quick, Medium, Hard. Finish all three to grow your 🔥 streak.</li>
-            <li>Streaks unlock new cities, notebook themes and badges. See <strong>Unlocks</strong>.</li>
-            <li>Career is endless. Each level is a little harder. Earn XP and rise from Trainee to Commissioner.</li>
-            <li>★★★ = no hints and no wrong checks. Hints and wrong checks cost a star each.</li>
+            <li><strong>Clue</strong> — a direct fact. <em>“Priya was in the Kitchen.”</em> → put ✓.</li>
+            <li><strong>Not possible</strong> — <em>“Rahul did not have the rope.”</em> → put ✗.</li>
+            <li><strong>Murder clue</strong> — about the crime itself. <em>“The murder happened in the Hall.”</em> → the killer is the person who was in the Hall.</li>
+            <li><strong>Description</strong> — uses a trait, not a name. <em>“The person who had the rope wears a cap.”</em> → look at the People cards. If only one person wears a cap, that person had the rope.</li>
+            <li><strong>Only one sentence is true</strong> — <em>“(1) … (2) …”</em> Exactly one of the two is true and the other is false. Try each one with the other clues; one of them will not fit.</li>
+            <li><strong>Statement</strong> (from Case 6) — each person says one sentence. All statements are true <strong>except the killer's</strong>, which is false. Find the statement that cannot be true, and you have found the killer.</li>
           </ul>
         </section>
-        <div class="card-buttons"><button id="helpStart" class="primary-button" type="button">Got it</button></div>
+
+        <section class="help-section">
+          <h3>6. A small example</h3>
+          <div class="example">
+            <p><strong>People:</strong> Arjun, Priya, Rahul · <strong>Weapons:</strong> rope, knife, lamp · <strong>Rooms:</strong> Hall, Kitchen, Garden</p>
+            <p><strong>Clues:</strong></p>
+            <ol class="help-list tight">
+              <li>The murder happened in the Kitchen.</li>
+              <li>Arjun had the rope.</li>
+              <li>The rope was in the Hall.</li>
+              <li>Priya was in the Garden.</li>
+              <li>Priya's weapon was sharp.</li>
+            </ol>
+            <p><strong>Steps:</strong></p>
+            <ol class="help-list tight">
+              <li>Clue 2: put ✓ on Arjun × rope. Auto-mark puts ✗ on Arjun's other weapons.</li>
+              <li>Clue 3: put ✓ on rope × Hall. Arjun had the rope, so Arjun was in the Hall. Put ✓ on Arjun × Hall.</li>
+              <li>Clue 4: put ✓ on Priya × Garden.</li>
+              <li>Only Rahul is left for the Kitchen → ✓ on Rahul × Kitchen.</li>
+              <li>Clue 1: the murder happened in the Kitchen, so <strong>Rahul is the killer</strong>.</li>
+              <li>Clue 5: only the knife is sharp → Priya had the knife. The last weapon, the lamp, belongs to Rahul.</li>
+            </ol>
+            <p class="example-answer">Final answer: <strong>Rahul</strong>, with the <strong>lamp</strong>, in the <strong>Kitchen</strong>.</p>
+          </div>
+        </section>
+
+        <section class="help-section">
+          <h3>7. Help, mistakes and stars</h3>
+          <ul class="help-list">
+            <li><strong>Show one correct ✓</strong> puts one correct ✓ in your Notebook when you are stuck.</li>
+            <li>If your final answer is wrong, the game tells you what is wrong. You can try again.</li>
+            <li><strong>★★★</strong> no help and no wrong answers · <strong>★★</strong> up to two helps or wrong answers in total · <strong>★</strong> more than two.</li>
+            <li>The timer only counts; it does not change your stars. This guide pauses the timer.</li>
+          </ul>
+        </section>
+
+        <section class="help-section">
+          <h3>8. Cases and the Daily case</h3>
+          <ul class="help-list">
+            <li>Chapter 1 has 8 cases. Each case adds one new kind of clue. Solve a case to unlock the next one.</li>
+            <li>The <strong>Daily case</strong> is a new mystery every day, the same for everyone on that date. Solve it to keep your streak.</li>
+            <li><strong>Share result</strong> sends your time and stars to WhatsApp or any app, so you can challenge your friends.</li>
+          </ul>
+        </section>
+
+        <section class="help-section">
+          <h3>9. Tips</h3>
+          <ul class="help-list">
+            <li>Start with <em>Murder clues</em> and direct clues. They give you ✓ marks fast.</li>
+            <li>Put ✗ marks freely. Every ✗ makes a ✓ easier later.</li>
+            <li>Stuck? Pick one person and imagine they are the killer. Check if every clue still fits. If not, they are innocent.</li>
+            <li>In Statement cases, try each person as the liar, one by one.</li>
+          </ul>
+        </section>
+
+        <div class="card-buttons">
+          <button id="helpStart" class="primary-button" type="button">Got it, let me play</button>
+        </div>
       </div>
     </div>
   </main>
